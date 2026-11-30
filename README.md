@@ -1,62 +1,65 @@
-# Podcasts Gallery
+# معرض البودكاست
 
-An interactive 3D spherical WebGL gallery showcasing podcast playlists and episode thumbnails. Drag to rotate with momentum, zoom smoothly inside the sphere, filter between playlists and episodes, and click any card to inspect full details.
+معرض ويب ثلاثي الأبعاد كروي تفاعلي بتقنية WebGL يعرض قوائم تشغيل البودكاست وصور الحلقات المصغّرة. اسحب للتدوير مع زخم حركي، وقرّب بسلاسة داخل الكرة، وقم بالتصفية بين قوائم التشغيل والحلقات، وانقر على أي بطاقة لمعاينة التفاصيل الكاملة.
 
-![Podcasts Gallery](./screenshot.png)
+## المميزات
 
-## Features
+* **فسيفساء كروية ثلاثية الأبعاد تفاعلية**: بطاقات مصغّرة منحنية بنسبة 16:9 مرتّبة في حلقات عرض متداخلة (`generateSphericalGrid`) لتوفير تباعد ضيّق وموحّد عبر الكرة.
+* **توهّج ما بعد المعالجة في WebGL**: خط معالجة مخصّص في Three.js عبر `EffectComposer` (يضم `RenderPass` و`UnrealBloomPass` و`OutputPass` مع تعيين درجات الألوان ACES Filmic) يولّد هالة مضيئة ناعمة حول المواضع الساطعة في الصور المصغّرة.
+* **تحكّم سلس بالكاميرا والقصور الذاتي**: سحب حر للتدوير مع تخميد الزخم الحركي، ودوران تلقائي هادئ في وضع الخمول، وتقريب بعجلة التمرير إلى عمق داخل الكرة.
+* **تغذيات بودكاست مباشرة ووكيل صور مصغّرة**: نقاط نهاية Express على الخادم (`/api/podcasts` و`/api/thumbnail`) تجلب بيانات التغذية والأعمال الفنية وتزيل التكرار وتخزّنها مؤقتًا من:
+* `[https://podcasts.adhari.com/data/playlists.json](https://podcasts.adhari.com/data/playlists.json)`
+* `[https://podcasts.adhari.com/data/videos-all.json](https://podcasts.adhari.com/data/videos-all.json)`
 
-- **Interactive 3D Spherical Mosaic**: Curved 16:9 thumbnail cards arranged in staggered latitude rings (`generateSphericalGrid`) for narrow, uniform spacing across the sphere.
-- **WebGL Post-Processing Bloom**: Custom Three.js `EffectComposer` pipeline (`RenderPass`, `UnrealBloomPass`, and `OutputPass` with ACES Filmic tone mapping) creating a soft luminous halo around bright thumbnail highlights.
-- **Smooth Camera & Inertia Controls**: Free drag-to-rotate with momentum damping, ambient idle rotation, and scroll-wheel zoom deep into the interior of the sphere.
-- **Live Podcast Feeds & Thumbnail Proxy**: Server-side Express endpoints (`/api/podcasts` and `/api/thumbnail`) fetch, deduplicate, and cache feed data and artwork from:
-  - `https://podcasts.adhari.com/data/playlists.json`
-  - `https://podcasts.adhari.com/data/videos-all.json`
-- **Browse & Inspect**: Switch between **All**, **Playlists**, and **Episodes**, **Shuffle** through 555 unique thumbnails, hover for RTL-aware titles, and click any card to view its full artwork, metadata, and description.
 
-## Tech Stack
+* **التصفّح والمعاينة**: التنقّل بين **الكل** و**قوائم التشغيل** و**الحلقات**، و**الخلط العشوائي** عبر 555 صورة مصغّرة فريدة، والتمرير لإظهار العناوين الداعمة للاتجاه من اليمين إلى اليسار (RTL)، والنقر على أي بطاقة لعرض صورتها الكاملة وبياناتها الوصفية ووصفها.
 
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Motion
-- **3D & Shaders**: Three.js, React Three Fiber (`@react-three/fiber`), `UnrealBloomPass` / `EffectComposer`
-- **Backend**: Express (`server.ts`) with in-memory feed & thumbnail caching and Vite middleware in development
+## التقنيات المستخدمة
 
-## Getting Started
+* **الواجهة الأمامية**: React 19 وTypeScript وTailwind CSS v4 وMotion
+* **الرسوميات ثلاثية الأبعاد والمظلّلات**: Three.js وReact Three Fiber (`@react-three/fiber`) و`UnrealBloomPass` / `EffectComposer`
+* **الخلفية البرمجية**: Express (`server.ts`) مع تخزين مؤقت في الذاكرة للتغذيات والصور المصغّرة ووسيط Vite أثناء التطوير
 
-### Prerequisites
+## البدء
 
-- Node.js 20+
-- npm
+### المتطلبات المسبقة
 
-### Installation & Development
+* Node.js 20 أو أحدث
+* npm
+
+### التثبيت والتطوير
 
 ```bash
 npm install
 npm run dev
+
 ```
 
-The server starts on `http://localhost:3000`.
+يعمل الخادم على `http://localhost:3000`.
 
-### Production Build
+### بناء الإنتاج
 
 ```bash
 npm run build
 npm start
+
 ```
 
-### Type Checking
+### فحص الأنواع
 
 ```bash
 npm run lint
+
 ```
 
-## Project Structure
+## هيكلة المشروع
 
-- `server.ts` — Express server providing `/api/podcasts`, `/api/thumbnail` image proxy/cache, and Vite/static serving
-- `src/App.tsx` — Feed loading, filter/shuffle controls, and detail modal state
-- `src/data.ts` — Podcast feed types and sphere layout constants
-- `src/utils/math.ts` — Staggered spherical grid generator (`generateSphericalGrid`)
-- `src/components/GalleryGlobe.tsx` — WebGL `<Canvas>`, camera zoom controller, pointer drag/hover handling, and `BloomComposer` post-processing
-- `src/components/Globe.tsx` — Rotating sphere group and card placement
-- `src/components/Card.tsx` — Curved 16:9 card mesh, concurrent texture loader, and hover glow tint
-- `src/components/LocationDetailsScreen.tsx` — Detail modal displaying full thumbnail, episode/playlist metadata, and description
-- `src/components/LoadingOverlay.tsx` — Initial loading screen
+* `server.ts` — خادم Express يوفّر `/api/podcasts` ووكيل/مخبأ الصور `/api/thumbnail` وتقديم ملفات Vite أو الملفات الثابتة
+* `src/App.tsx` — تحميل التغذيات، وعناصر تحكّم التصفية والخلط العشوائي، وحالة نافذة التفاصيل المنبثقة
+* `src/data.ts` — أنواع بيانات تغذية البودكاست وثوابت تخطيط الكرة
+* `src/utils/math.ts` — مولّد الشبكة الكروية المتداخلة (`generateSphericalGrid`)
+* `src/components/GalleryGlobe.tsx` — لوحة رسم `<Canvas>` في WebGL، ومتحكّم تقريب الكاميرا، ومعالجة السحب والتمرير بالمؤشر، ومعالجة ما بعد التوهّج `BloomComposer`
+* `src/components/Globe.tsx` — مجموعة الكرة الدوّارة ومواضع البطاقات
+* `src/components/Card.tsx` — مجسّم بطاقة منحنية بنسبة 16:9، ومحمّل نسيج متزامن، وتدرّج توهّج عند التمرير
+* `src/components/LocationDetailsScreen.tsx` — نافذة تفاصيل منبثقة تعرض الصورة المصغّرة الكاملة وبيانات الحلقة أو قائمة التشغيل والوصف
+* `src/components/LoadingOverlay.tsx` — شاشة التحميل الأولية
