@@ -13,7 +13,7 @@ interface CardProps {
   onHoverOut?: () => void;
 }
 
-const MAX_CONCURRENT_THUMBNAIL_LOADS = 8;
+const MAX_CONCURRENT_THUMBNAIL_LOADS = 24;
 let activeLoads = 0;
 
 interface QueuedLoadTask {
@@ -70,24 +70,24 @@ function renderCardPlaceholderCanvas(
   if (!ctx) return canvas;
 
   const palettes = [
-    ['#ECEAE6', '#DAD5CE'],
-    ['#E6EAEF', '#CFD7E0'],
-    ['#EFE9E6', '#DDD0C9'],
-    ['#E8ECE7', '#D1D9CE'],
+    ['#181A22', '#101218'],
+    ['#161B24', '#0F131A'],
+    ['#1B1822', '#121018'],
+    ['#161E1E', '#0F1515'],
   ];
   const [topHex, botHex] = palettes[index % palettes.length];
   const grad = ctx.createLinearGradient(0, 0, 0, 360);
-  grad.addColorStop(0, isPending ? '#F3F4F6' : topHex);
-  grad.addColorStop(1, isPending ? '#E5E7EB' : botHex);
+  grad.addColorStop(0, isPending ? '#14161E' : topHex);
+  grad.addColorStop(1, isPending ? '#0E1016' : botHex);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 640, 360);
 
-  ctx.strokeStyle = 'rgba(17, 24, 39, 0.08)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.lineWidth = 2;
   ctx.strokeRect(16, 16, 608, 328);
 
   if (!isPending && title) {
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = '#F4F4F5';
     ctx.textAlign = 'center';
     ctx.font = '600 26px system-ui, -apple-system, sans-serif';
 
@@ -174,6 +174,11 @@ export default function Card({
   const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
+
+  const cardTint = useMemo(
+    () => (hovered ? new THREE.Color(1.15, 1.15, 1.15) : new THREE.Color(1, 1, 1)),
+    [hovered]
+  );
 
   useEffect(() => {
     return () => {
@@ -285,6 +290,7 @@ export default function Card({
       {texture && (
         <meshBasicMaterial
           map={texture}
+          color={cardTint}
           side={THREE.DoubleSide}
           toneMapped={false}
         />

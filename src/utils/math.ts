@@ -86,9 +86,12 @@ export function generateSphericalGrid(
   }
 
   const positions: THREE.Vector3[] = [];
-  rings.forEach((ring, rIdx) => {
-    const n = allocated[rIdx];
-    if (n <= 0) return;
+  const ringEntries = rings
+    .map((ring, rIdx) => ({ ring, rIdx, n: allocated[rIdx] }))
+    .filter((entry) => entry.n > 0)
+    .sort((a, b) => Math.abs(a.ring.phi) - Math.abs(b.ring.phi));
+
+  ringEntries.forEach(({ ring, rIdx, n }) => {
     const stagger = (rIdx % 2) * (Math.PI / n);
     const y = radius * Math.sin(ring.phi);
     const r = radius * Math.cos(ring.phi);

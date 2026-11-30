@@ -1,6 +1,10 @@
-import { Suspense, useRef, useEffect, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Suspense, useRef, useEffect, useState, useMemo } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { GLOBE_RADIUS, PodcastItem } from '../data';
 import Globe from './Globe';
 
@@ -15,6 +19,54 @@ function CameraController({ targetZ }: { targetZ: React.MutableRefObject<number>
       0.05
     );
   });
+  return null;
+}
+
+function BloomComposer() {
+  const { gl, scene, camera, size } = useThree();
+
+  const { composer, bloomPass } = useMemo(() => {
+    const renderTarget = new THREE.WebGLRenderTarget(
+      Math.max(1, size.width),
+      Math.max(1, size.height),
+      { type: THREE.HalfFloatType }
+    );
+    const comp = new EffectComposer(gl, renderTarget);
+    const renderPass = new RenderPass(scene, camera);
+    const bloom = new UnrealBloomPass(
+      new THREE.Vector2(Math.max(1, size.width), Math.max(1, size.height)),
+      0.16, // strength - gentle, subtle halo (50% reduced)
+      0.5,  // radius - soft spread
+      0.72  // threshold - catch highlights without blowing out artwork
+    );
+    const outputPass = new OutputPass();
+
+    comp.addPass(renderPass);
+    comp.addPass(bloom);
+    comp.addPass(outputPass);
+
+    return { composer: comp, bloomPass: bloom };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, scene, camera]);
+
+  useEffect(() => {
+    const width = Math.max(1, size.width);
+    const height = Math.max(1, size.height);
+    composer.setPixelRatio(gl.getPixelRatio());
+    composer.setSize(width, height);
+    bloomPass.resolution.set(width, height);
+  }, [composer, bloomPass, gl, size.width, size.height]);
+
+  useEffect(() => {
+    return () => {
+      composer.dispose();
+    };
+  }, [composer]);
+
+  useFrame(() => {
+    composer.render();
+  }, 1);
+
   return null;
 }
 
@@ -100,14 +152,21 @@ export default function GalleryGlobe({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full relative touch-none ${isMouseDown ? 'cursor-grabbing' : 'cursor-grab'}`}
+      className={`w-full h-full relative touch-none bg-[#07080d] ${isMouseDown ? 'cursor-grabbing' : 'cursor-grab'}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
       <Canvas
+        dpr={[1, 1.75]}
         camera={{ position: [0, 0, DEFAULT_CAMERA_Z], fov: 45, near: 0.1 }}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05,
+        }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener(
             'webglcontextlost',
@@ -118,6 +177,7 @@ export default function GalleryGlobe({
           );
         }}
       >
+        <color attach="background" args={['#07080d']} />
         <CameraController targetZ={targetZ} />
         <Suspense fallback={null}>
           <Globe
@@ -132,13 +192,14 @@ export default function GalleryGlobe({
             onHoverOut={() => setHoveredItem(null)}
           />
         </Suspense>
+        <BloomComposer />
       </Canvas>
 
       {hoveredItem && !isMouseDown && (
         <div
           ref={tooltipRef}
           dir="auto"
-          className="pointer-events-none fixed top-0 left-0 z-50 bg-gray-950 text-white px-4 py-2 font-sans text-sm font-medium whitespace-nowrap shadow-xl max-w-xs truncate"
+          className="pointer-events-none fixed top-0 left-0 z-50 bg-zinc-900/95 text-white border border-zinc-700/80 px-4 py-2 font-sans text-sm font-medium whitespace-nowrap shadow-2xl max-w-xs truncate"
           style={{
             willChange: 'transform',
             transform: `translate(${pointerPos.current.x + 16}px, ${pointerPos.current.y + 16}px)`,

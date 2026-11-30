@@ -94,12 +94,12 @@ export default function App() {
   }, [feed, filter, shuffleSeed]);
 
   return (
-    <div className="w-full h-full relative bg-white overflow-hidden">
+    <div className="w-full h-full relative bg-[#07080d] overflow-hidden">
       <AnimatePresence>
         {isLoading && (
           <motion.div
             key="loading-overlay"
-            className="absolute inset-0 z-40 bg-white"
+            className="absolute inset-0 z-40 bg-[#07080d]"
             exit={{ opacity: 0 }}
             transition={{ duration: 0.7, ease: 'easeInOut' }}
           >
@@ -109,11 +109,11 @@ export default function App() {
       </AnimatePresence>
 
       {loadError && !isLoading ? (
-        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-white p-6 text-center">
-          <p className="font-sans text-sm text-gray-600 mb-4">{loadError}</p>
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-[#07080d] p-6 text-center">
+          <p className="font-sans text-sm text-zinc-300 mb-4">{loadError}</p>
           <button
             onClick={() => void loadFeed()}
-            className="px-5 py-2.5 border border-gray-900 text-xs font-mono uppercase tracking-widest text-gray-900 hover:bg-gray-900 hover:text-white transition-colors"
+            className="px-5 py-2.5 border border-zinc-200 text-xs font-mono uppercase tracking-widest text-white hover:bg-white hover:text-zinc-950 transition-colors"
           >
             Retry
           </button>
@@ -126,7 +126,7 @@ export default function App() {
             initial={{ scale: 1, opacity: 0 }}
             animate={{
               scale: selectedItem ? 0.85 : 1,
-              opacity: selectedItem ? 0.28 : 1,
+              opacity: selectedItem ? 0.25 : 1,
             }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
             className={`absolute inset-0 ${selectedItem ? 'pointer-events-none' : ''}`}
@@ -144,11 +144,11 @@ export default function App() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="pointer-events-none absolute top-6 left-6 right-6 flex items-baseline justify-between z-30"
             >
-              <span className="font-display text-lg font-bold tracking-tight text-gray-900">
+              <span className="font-display text-lg font-bold tracking-tight text-white">
                 Podcasts Gallery
               </span>
               {feed && (
-                <span className="font-mono text-[10px] uppercase tracking-widest text-gray-400">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
                   {feed.playlists.length} Playlists · {feed.videos.length} Episodes
                 </span>
               )}
@@ -162,7 +162,7 @@ export default function App() {
               transition={{ duration: 0.8, delay: 0.3 }}
               className="absolute bottom-7 left-0 right-0 flex justify-center z-30 px-4 pointer-events-none"
             >
-              <div className="pointer-events-auto inline-flex items-center bg-white/90 backdrop-blur-md border border-gray-200 shadow-sm">
+              <div className="pointer-events-auto inline-flex items-center bg-zinc-950/92 border border-zinc-800 shadow-2xl">
                 {(
                   [
                     { key: 'all', label: 'All' },
@@ -178,8 +178,8 @@ export default function App() {
                     }}
                     className={`px-4 py-2 text-[11px] font-mono uppercase tracking-widest transition-colors ${
                       filter === tab.key
-                        ? 'bg-gray-900 text-white'
-                        : 'text-gray-500 hover:text-gray-900'
+                        ? 'bg-white text-zinc-950 font-semibold'
+                        : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -188,7 +188,7 @@ export default function App() {
                 <button
                   onClick={() => setShuffleSeed((s) => s + 1)}
                   title="Shuffle thumbnails"
-                  className="px-3.5 py-2 border-l border-gray-200 text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-colors flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest"
+                  className="px-3.5 py-2 border-l border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Shuffle</span>
