@@ -6,7 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { GLOBE_RADIUS, PodcastItem } from '../data';
-import Globe from './Globe';
+import Globe, { PressedArrowKeys } from './Globe';
 
 const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 const DEFAULT_CAMERA_Z = isMobile ? 28.8 : 19.8;
@@ -72,9 +72,11 @@ function BloomComposer() {
 
 export default function GalleryGlobe({
   items,
+  isInteractive = true,
   onSelect,
 }: {
   items: PodcastItem[];
+  isInteractive?: boolean;
   onSelect: (item: PodcastItem) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -83,6 +85,12 @@ export default function GalleryGlobe({
   const rotationState = useRef({ x: 0, y: 0 });
   const velocityState = useRef({ x: 0, y: 0.002 });
   const isDragging = useRef(false);
+  const pressedKeys = useRef<PressedArrowKeys>({
+    up: false,
+    down: false,
+    left: false,
+    right: false,
+  });
   const dragDistance = useRef(0);
   const lastMouse = useRef({ x: 0, y: 0 });
   const lastInteractionTime = useRef(Date.now() - 3000);
@@ -91,6 +99,85 @@ export default function GalleryGlobe({
   const [isMouseDown, setIsMouseDown] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<PodcastItem | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const clearKeys = () => {
+      pressedKeys.current.up = false;
+      pressedKeys.current.down = false;
+      pressedKeys.current.left = false;
+      pressedKeys.current.right = false;
+    };
+
+    if (!isInteractive) {
+      clearKeys();
+      return;
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      let handled = true;
+      switch (e.key) {
+        case 'ArrowUp':
+          pressedKeys.current.up = true;
+          break;
+        case 'ArrowDown':
+          pressedKeys.current.down = true;
+          break;
+        case 'ArrowLeft':
+          pressedKeys.current.left = true;
+          break;
+        case 'ArrowRight':
+          pressedKeys.current.right = true;
+          break;
+        default:
+          handled = false;
+      }
+
+      if (handled) {
+        e.preventDefault();
+        lastInteractionTime.current = Date.now();
+      }
+    };
+
+    const handleKeyUp = (e: KeyboardEvent) => {
+      switch (e.key) {
+        case 'ArrowUp':
+          pressedKeys.current.up = false;
+          break;
+        case 'ArrowDown':
+          pressedKeys.current.down = false;
+          break;
+        case 'ArrowLeft':
+          pressedKeys.current.left = false;
+          break;
+        case 'ArrowRight':
+          pressedKeys.current.right = false;
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', clearKeys);
+
+    return () => {
+      clearKeys();
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', clearKeys);
+    };
+  }, [isInteractive]);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
@@ -185,6 +272,7 @@ export default function GalleryGlobe({
             rotationState={rotationState}
             velocityState={velocityState}
             isDragging={isDragging}
+            pressedKeys={pressedKeys}
             dragDistance={dragDistance}
             lastInteraction={lastInteractionTime}
             onSelect={onSelect}

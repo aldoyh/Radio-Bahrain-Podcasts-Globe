@@ -5,11 +5,19 @@ import { generateSphericalGrid } from '../utils/math';
 import { CARD_ASPECT_RATIO, GLOBE_RADIUS, PodcastItem } from '../data';
 import Card from './Card';
 
+export interface PressedArrowKeys {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
 interface GlobeProps {
   items: PodcastItem[];
   rotationState: React.MutableRefObject<{ x: number; y: number }>;
   velocityState: React.MutableRefObject<{ x: number; y: number }>;
   isDragging: React.MutableRefObject<boolean>;
+  pressedKeys: React.MutableRefObject<PressedArrowKeys>;
   dragDistance: React.MutableRefObject<number>;
   lastInteraction: React.MutableRefObject<number>;
   onSelect: (item: PodcastItem) => void;
@@ -17,11 +25,14 @@ interface GlobeProps {
   onHoverOut?: () => void;
 }
 
+const KEY_ROTATION_ACCEL = 0.0032;
+
 export default function Globe({
   items,
   rotationState,
   velocityState,
   isDragging,
+  pressedKeys,
   dragDistance,
   lastInteraction,
   onSelect,
@@ -42,8 +53,20 @@ export default function Globe({
     };
   }, [items]);
 
-  useFrame(() => {
+  useFrame((_state, delta) => {
     if (!groupRef.current) return;
+
+    const dtScale = Math.min(delta * 60, 2);
+    const keys = pressedKeys.current;
+    const isKeySteering = keys.up || keys.down || keys.left || keys.right;
+
+    if (isKeySteering) {
+      if (keys.up) velocityState.current.x += KEY_ROTATION_ACCEL * dtScale;
+      if (keys.down) velocityState.current.x -= KEY_ROTATION_ACCEL * dtScale;
+      if (keys.left) velocityState.current.y += KEY_ROTATION_ACCEL * dtScale;
+      if (keys.right) velocityState.current.y -= KEY_ROTATION_ACCEL * dtScale;
+      lastInteraction.current = Date.now();
+    }
 
     rotationState.current.x += velocityState.current.x;
     rotationState.current.y += velocityState.current.y;
@@ -57,7 +80,7 @@ export default function Globe({
       velocityState.current.x *= 0.92;
       velocityState.current.y *= 0.92;
 
-      if (Date.now() - lastInteraction.current > 2000) {
+      if (!isKeySteering && Date.now() - lastInteraction.current > 2000) {
         velocityState.current.y += 0.00015;
       }
     } else {

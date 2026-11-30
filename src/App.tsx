@@ -133,6 +133,7 @@ export default function App() {
           >
             <GalleryGlobe
               items={visibleItems}
+              isInteractive={!selectedItem}
               onSelect={(item) => setSelectedItem(item)}
             />
           </motion.div>
